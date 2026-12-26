@@ -4,6 +4,8 @@ name: Mutation Testing
 on:
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 5 * * 1'
   workflow_dispatch: {}
 
 concurrency:
@@ -29,8 +31,7 @@ jobs:
           version: '26'
 
       - name: Run Stryker
-        if: ${{ !startsWith(github.head_ref, 'renovate/') }}
-        run: npx stryker run
+        uses: SamuelIVX/workflows/actions/stryker@4af8a3addf38d07829b61bf8f2c3f8a85ba28446 # v1.2.0
 
       - name: Upload Mutation Report
         if: always()
