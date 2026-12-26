@@ -15,17 +15,5 @@ permissions:
     contents: read
 
 jobs:
-    validate:
-        runs-on: ubuntu-latest
-
-        steps:
-            - name: Checkout Code
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-              with:
-                  persist-credentials: false
-
-            - name: Install Renovate
-              run: npm i -g renovate@44.16.1
-
-            - name: Validate config (strict)
-              run: renovate-config-validator .github/renovate.json --strict --no-global
+  validate:
+    uses: SamuelIVX/workflows/.github/workflows/validate-renovate.yml@96444f3d6e8330b5d272dc7127a6201260974921 # v1.1.0

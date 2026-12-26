@@ -1,7 +1,4 @@
-// StrykerJS mutation testing.
-// Scoped to files changed vs the PR base (`--since` in the workflow), so it only ever
-// mutates new/changed code and stays fast enough to run per-PR.
-//
+// PRs mutate changed production files. Weekly and manual runs use the full scope.
 // Requires devDeps: @stryker-mutator/core, @stryker-mutator/vitest-runner
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {
@@ -23,7 +20,4 @@ export default {
 
   // Mutation-score gate. `break` fails the run; tune as the suites mature.
   thresholds: { high: 80, low: 60, break: 70 },
-
-  // Don't treat changes to test files themselves as code needing mutation.
-  since: { ignoreChangesInFilePatterns: ['**/*.{test,spec}.{ts,tsx}', '**/__tests__/**'] },
 };

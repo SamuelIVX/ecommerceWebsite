@@ -4,6 +4,8 @@ name: Mutation Testing
 on:
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 5 * * 1'
   workflow_dispatch: {}
 
 concurrency:
@@ -24,18 +26,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - uses: SamuelIVX/workflows/actions/setup-node@96444f3d6e8330b5d272dc7127a6201260974921 # v1.1.0
         with:
-          node-version: 26
-          cache: npm
-
-      - name: Install Dependencies
-        run: npm ci
+          version: '26'
 
       - name: Run Stryker
-        if: ${{ !startsWith(github.head_ref, 'renovate/') }}
-        run: npx stryker run
+        uses: SamuelIVX/workflows/actions/stryker@4af8a3addf38d07829b61bf8f2c3f8a85ba28446 # v1.2.0
 
       - name: Upload Mutation Report
         if: always()

@@ -12,8 +12,11 @@ jobs:
   size-label:
     name: Label PR Size
     runs-on: ubuntu-latest
+    outputs:
+      label: ${{ steps.size.outputs.sizeLabel }}
     steps:
       - name: size-label
+        id: size
         uses: pascalgn/size-label-action@56b489b027932ec0cf60438a1a5f1a19c8fc71ff
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
