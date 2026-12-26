@@ -10,13 +10,4 @@ permissions:
 
 jobs:
   dependency-review:
-    name: Dependency Review
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: always
-          deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
+    uses: SamuelIVX/workflows/.github/workflows/dependency-review.yml@96444f3d6e8330b5d272dc7127a6201260974921 # v1.1.0
