@@ -27,12 +27,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: SamuelIVX/workflows/actions/setup-node@96444f3d6e8330b5d272dc7127a6201260974921 # v1.1.0
+      - uses: SamuelIVX/workflows/actions/setup-node@1773994fe354f1ac215a9e12c7d59903b9d26195 # v1.3.0
         with:
           version: '26'
 
       - name: Run Stryker
-        uses: SamuelIVX/workflows/actions/stryker@4af8a3addf38d07829b61bf8f2c3f8a85ba28446 # v1.2.0
+        uses: SamuelIVX/workflows/actions/stryker@1773994fe354f1ac215a9e12c7d59903b9d26195 # v1.3.0
 
       - name: Upload Mutation Report
         if: always()
