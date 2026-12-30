@@ -49,8 +49,8 @@ vi.mock("@/lib/wixClientServer", () => ({
 }));
 
 const startsWith = vi.fn();
-const eq = vi.fn();
 const hasSome = vi.fn();
+const inFilter = vi.fn();
 const gt = vi.fn();
 const lt = vi.fn();
 const limit = vi.fn();
@@ -81,12 +81,12 @@ const makeQuery = (items = [defaultItem]) => {
       startsWith(...args);
       return query;
     },
-    eq: (...args: unknown[]) => {
-      eq(...args);
-      return query;
-    },
     hasSome: (...args: unknown[]) => {
       hasSome(...args);
+      return query;
+    },
+    in: (...args: unknown[]) => {
+      inFilter(...args);
       return query;
     },
     gt: (...args: unknown[]) => {
@@ -127,8 +127,8 @@ describe("ProductList", () => {
   beforeEach(() => {
     for (const fn of [
       startsWith,
-      eq,
       hasSome,
+      inFilter,
       gt,
       lt,
       limit,
@@ -147,8 +147,8 @@ describe("ProductList", () => {
     render(await ProductList({ categoryId: "cat-1" }));
 
     expect(startsWith).toHaveBeenCalledWith("name", "");
-    expect(eq).toHaveBeenCalledWith("collectionIds", "cat-1");
-    expect(hasSome).toHaveBeenCalledWith("productType", ["physical", "digital"]);
+    expect(hasSome).toHaveBeenCalledWith("collectionIds", ["cat-1"]);
+    expect(inFilter).toHaveBeenCalledWith("productType", ["physical", "digital"]);
     expect(gt).toHaveBeenCalledWith("priceData.price", 0);
     expect(lt).toHaveBeenCalledWith("priceData.price", 999999);
     expect(limit).toHaveBeenCalledWith(8);
@@ -175,7 +175,7 @@ describe("ProductList", () => {
     );
 
     expect(startsWith).toHaveBeenCalledWith("name", "shoe");
-    expect(hasSome).toHaveBeenCalledWith("productType", ["digital"]);
+    expect(inFilter).toHaveBeenCalledWith("productType", ["digital"]);
     expect(gt).toHaveBeenCalledWith("priceData.price", 10);
     expect(lt).toHaveBeenCalledWith("priceData.price", 100);
     expect(limit).toHaveBeenCalledWith(4);
