@@ -1,5 +1,5 @@
 /**
- * Regression tests for CategoryList fallback image path.
+ * Regression tests for CategoryList fallback image path and category links.
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -43,6 +43,33 @@ describe("CategoryList", () => {
 
     const { container } = render(await CategoryList());
     expect(container.querySelector("img")).toHaveAttribute("src", "/category.png");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/list?cat=shoes");
     expect(screen.getByRole("heading", { name: "Shoes" })).toHaveClass("text-xl");
+  });
+
+  it("renders collection media URL when present", async () => {
+    vi.mocked(wixClientServer).mockResolvedValue({
+      collections: {
+        queryCollections: () => ({
+          find: async () => ({
+            items: [
+              {
+                _id: "c2",
+                slug: "hats",
+                name: "Hats",
+                media: { mainMedia: { image: { url: "https://example.com/hats.jpg" } } },
+              },
+            ],
+          }),
+        }),
+      },
+    } as never);
+
+    const { container } = render(await CategoryList());
+    expect(container.querySelector("img")).toHaveAttribute(
+      "src",
+      "https://example.com/hats.jpg"
+    );
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/list?cat=hats");
   });
 });

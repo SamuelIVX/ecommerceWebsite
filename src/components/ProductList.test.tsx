@@ -1,5 +1,5 @@
 /**
- * Regression tests for ProductList sort mapping and non-nested card links.
+ * Regression tests for ProductList query building, sort mapping, rendering, and non-nested links.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -25,22 +25,86 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("./Pagination", () => ({
+  default: ({
+    currentPage,
+    hasPrev,
+    hasNext,
+  }: {
+    currentPage: number;
+    hasPrev: boolean;
+    hasNext: boolean;
+  }) => (
+    <div
+      data-testid="pagination"
+      data-page={currentPage}
+      data-prev={String(hasPrev)}
+      data-next={String(hasNext)}
+    />
+  ),
+}));
+
 vi.mock("@/lib/wixClientServer", () => ({
   wixClientServer: vi.fn(),
 }));
 
+const startsWith = vi.fn();
+const eq = vi.fn();
+const hasSome = vi.fn();
+const gt = vi.fn();
+const lt = vi.fn();
+const limit = vi.fn();
+const skip = vi.fn();
 const ascending = vi.fn();
 const descending = vi.fn();
 
-const makeQuery = () => {
+const defaultItem = {
+  _id: "p1",
+  slug: "tee",
+  name: "Tee",
+  price: { price: 25 },
+  media: {
+    mainMedia: { image: { url: "https://example.com/tee.jpg" } },
+    items: [
+      { image: { url: "https://example.com/tee-1.jpg" } },
+      { image: { url: "https://example.com/tee-2.jpg" } },
+    ],
+  },
+  additionalInfoSections: [
+    { title: "shortDesc", description: "<b>Soft cotton</b><script>alert(1)</script>" },
+  ],
+};
+
+const makeQuery = (items = [defaultItem]) => {
   const query = {
-    startsWith: () => query,
-    eq: () => query,
-    hasSome: () => query,
-    gt: () => query,
-    lt: () => query,
-    limit: () => query,
-    skip: () => query,
+    startsWith: (...args: unknown[]) => {
+      startsWith(...args);
+      return query;
+    },
+    eq: (...args: unknown[]) => {
+      eq(...args);
+      return query;
+    },
+    hasSome: (...args: unknown[]) => {
+      hasSome(...args);
+      return query;
+    },
+    gt: (...args: unknown[]) => {
+      gt(...args);
+      return query;
+    },
+    lt: (...args: unknown[]) => {
+      lt(...args);
+      return query;
+    },
+    limit: (...args: unknown[]) => {
+      limit(...args);
+      return query;
+    },
+    skip: (...args: unknown[]) => {
+      skip(...args);
+      return query;
+    },
     ascending: (field: string) => {
       ascending(field);
       return query;
@@ -50,18 +114,10 @@ const makeQuery = () => {
       return query;
     },
     find: async () => ({
-      items: [
-        {
-          _id: "p1",
-          slug: "tee",
-          name: "Tee",
-          price: { price: 25 },
-          media: { mainMedia: { image: { url: "https://example.com/tee.jpg" } } },
-        },
-      ],
-      currentPage: 0,
-      hasPrev: () => false,
-      hasNext: () => false,
+      items,
+      currentPage: 1,
+      hasPrev: () => true,
+      hasNext: () => true,
     }),
   };
   return query;
@@ -69,11 +125,72 @@ const makeQuery = () => {
 
 describe("ProductList", () => {
   beforeEach(() => {
-    ascending.mockClear();
-    descending.mockClear();
+    for (const fn of [
+      startsWith,
+      eq,
+      hasSome,
+      gt,
+      lt,
+      limit,
+      skip,
+      ascending,
+      descending,
+    ]) {
+      fn.mockClear();
+    }
     vi.mocked(wixClientServer).mockResolvedValue({
-      products: { queryProducts: makeQuery },
+      products: { queryProducts: () => makeQuery() },
     } as never);
+  });
+
+  it("applies default query filters when no searchParams are given", async () => {
+    render(await ProductList({ categoryId: "cat-1" }));
+
+    expect(startsWith).toHaveBeenCalledWith("name", "");
+    expect(eq).toHaveBeenCalledWith("collectionIds", "cat-1");
+    expect(hasSome).toHaveBeenCalledWith("productType", ["physical", "digital"]);
+    expect(gt).toHaveBeenCalledWith("priceData.price", 0);
+    expect(lt).toHaveBeenCalledWith("priceData.price", 999999);
+    expect(limit).toHaveBeenCalledWith(8);
+    expect(skip).toHaveBeenCalledWith(0);
+    expect(ascending).not.toHaveBeenCalled();
+    expect(descending).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("pagination")).not.toBeInTheDocument();
+  });
+
+  it("passes explicit search filters, limit, page skip, and shows pagination", async () => {
+    render(
+      await ProductList({
+        categoryId: "cat-1",
+        limit: 4,
+        searchParams: {
+          name: "shoe",
+          type: "digital",
+          min: 10,
+          max: 100,
+          page: "2",
+          cat: "shoes",
+        },
+      })
+    );
+
+    expect(startsWith).toHaveBeenCalledWith("name", "shoe");
+    expect(hasSome).toHaveBeenCalledWith("productType", ["digital"]);
+    expect(gt).toHaveBeenCalledWith("priceData.price", 10);
+    expect(lt).toHaveBeenCalledWith("priceData.price", 100);
+    expect(limit).toHaveBeenCalledWith(4);
+    expect(skip).toHaveBeenCalledWith(8);
+    expect(screen.getByTestId("pagination")).toHaveAttribute("data-page", "1");
+  });
+
+  it("shows pagination when searching by name without cat", async () => {
+    render(
+      await ProductList({
+        categoryId: "cat-1",
+        searchParams: { name: "tee" },
+      })
+    );
+    expect(screen.getByTestId("pagination")).toBeInTheDocument();
   });
 
   it("maps 'asc price' sort to priceData.price", async () => {
@@ -84,6 +201,7 @@ describe("ProductList", () => {
       })
     );
     expect(ascending).toHaveBeenCalledWith("priceData.price");
+    expect(descending).not.toHaveBeenCalled();
   });
 
   it("maps 'desc price' sort to priceData.price", async () => {
@@ -94,6 +212,7 @@ describe("ProductList", () => {
       })
     );
     expect(descending).toHaveBeenCalledWith("priceData.price");
+    expect(ascending).not.toHaveBeenCalled();
   });
 
   it("preserves non-price sort fields like lastUpdated", async () => {
@@ -106,11 +225,56 @@ describe("ProductList", () => {
     expect(ascending).toHaveBeenCalledWith("lastUpdated");
   });
 
-  it("renders Add to Cart as a sibling link rather than nested inside another link", async () => {
-    render(await ProductList({ categoryId: "cat-1" }));
+  it("ignores malformed sort values missing a field", async () => {
+    render(
+      await ProductList({
+        categoryId: "cat-1",
+        searchParams: { sort: "asc" },
+      })
+    );
+    expect(ascending).not.toHaveBeenCalled();
+    expect(descending).not.toHaveBeenCalled();
+  });
+
+  it("renders product details, sanitized shortDesc, and Add to Cart as a sibling link", async () => {
+    const { container } = render(await ProductList({ categoryId: "cat-1" }));
+
+    expect(screen.getByText("Tee")).toBeInTheDocument();
+    expect(screen.getByText("$25")).toBeInTheDocument();
+    expect(screen.getByText("Soft cotton")).toBeInTheDocument();
+    expect(container.querySelector("script")).toBeNull();
+
+    const imgs = container.querySelectorAll("img");
+    expect(imgs[0]).toHaveAttribute("src", "https://example.com/tee.jpg");
+    expect(imgs[1]).toHaveAttribute("src", "https://example.com/tee-2.jpg");
+
     const addLink = screen.getByRole("link", { name: "Add to Cart" });
     expect(addLink).toHaveAttribute("href", "/tee");
     expect(addLink.parentElement?.tagName).not.toBe("A");
-    expect(screen.queryByRole("button", { name: "Add to Cart" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add to Cart" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("falls back to /product.png when main and secondary media are missing", async () => {
+    vi.mocked(wixClientServer).mockResolvedValue({
+      products: {
+        queryProducts: () =>
+          makeQuery([
+            {
+              _id: "p2",
+              slug: "plain",
+              name: "Plain",
+              price: { price: 10 },
+              media: { mainMedia: undefined, items: [] },
+            } as unknown as typeof defaultItem,
+          ]),
+      },
+    } as never);
+
+    const { container } = render(await ProductList({ categoryId: "cat-1" }));
+    const imgs = container.querySelectorAll("img");
+    expect(imgs[0]).toHaveAttribute("src", "/product.png");
+    expect(imgs[1]).toHaveAttribute("src", "/product.png");
   });
 });

@@ -13,14 +13,26 @@ vi.mock("next/image", () => ({
 }));
 
 describe("ProductImages", () => {
-  it("falls back to /product.png when items is undefined", () => {
+  it("falls back to /product.png with no thumbnails when items is undefined", () => {
     const { container } = render(<ProductImages items={undefined} />);
-    expect(container.querySelector("img")).toHaveAttribute("src", "/product.png");
+    const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(1);
+    expect(images[0]).toHaveAttribute("src", "/product.png");
   });
 
-  it("falls back to /product.png when items is empty", () => {
+  it("falls back to /product.png with no thumbnails when items is empty", () => {
     const { container } = render(<ProductImages items={[]} />);
-    expect(container.querySelector("img")).toHaveAttribute("src", "/product.png");
+    const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(1);
+    expect(images[0]).toHaveAttribute("src", "/product.png");
+  });
+
+  it("falls back to /product.png when an item has no image url", () => {
+    const { container } = render(<ProductImages items={[{ _id: "1" }]} />);
+    const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(2);
+    expect(images[0]).toHaveAttribute("src", "/product.png");
+    expect(images[1]).toHaveAttribute("src", "/product.png");
   });
 
   it("switches the active image when a thumbnail is clicked", () => {
@@ -31,12 +43,19 @@ describe("ProductImages", () => {
     const { container } = render(<ProductImages items={items} />);
 
     const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(3);
     expect(images[0]).toHaveAttribute("src", "https://example.com/one.jpg");
 
     fireEvent.click(images[2]);
     expect(container.querySelectorAll("img")[0]).toHaveAttribute(
       "src",
       "https://example.com/two.jpg"
+    );
+
+    fireEvent.click(container.querySelectorAll("img")[1]);
+    expect(container.querySelectorAll("img")[0]).toHaveAttribute(
+      "src",
+      "https://example.com/one.jpg"
     );
   });
 });
