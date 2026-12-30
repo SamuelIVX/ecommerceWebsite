@@ -1,6 +1,6 @@
 /**
- * Root App Router layout — wraps every page with Wix client context, navbar,
- * and footer. Sets default site metadata.
+ * Root App Router layout — wraps every page with Wix client context, sticky
+ * header, main landmark, and footer. Sets default site metadata.
  */
 import type { Metadata } from "next";
 import "./globals.css";
@@ -9,12 +9,13 @@ import Footer from "@/components/Footer";
 import { WixClientContextProvider } from "@/context/wixContext";
 
 export const metadata: Metadata = {
-  title: "Samuel's E-Commerce Application",
-  description: "A complete e-commerce application with Next.js and Wix",
+  title: "Horizon — Everyday Apparel & Objects",
+  description:
+    "Editorial storefront demo built with Next.js App Router, Tailwind CSS v4, and Wix headless commerce.",
 };
 
 /**
- * HTML shell with Wix context, navbar, and footer around every route.
+ * HTML shell with Wix context, navbar, main landmark, and footer around every route.
  * @param children - Page content for the active route.
  * @returns The HTML shell with shared chrome.
  * @example
@@ -28,10 +29,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="font-sans">
+      <body className="font-sans bg-canvas text-ink min-h-screen flex flex-col">
         <WixClientContextProvider>
           <Navbar />
-          {children}
+          <main className="flex-1">{children}</main>
           <Footer />
         </WixClientContextProvider>
       </body>

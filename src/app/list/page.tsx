@@ -1,6 +1,6 @@
 /**
- * Category / search listing page — campaign banner, filter controls, and a
- * ProductList for the collection resolved from `?cat=` (defaults to
+ * Category / search listing page — editorial collection banner, filter bar,
+ * and ProductList for the collection resolved from `?cat=` (defaults to
  * all-products). Forced dynamic to avoid live Wix prerender in CI.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -11,6 +11,18 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
+
+const GridFallback = () => (
+  <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+    {Array.from({ length: 8 }).map((_, i) => (
+      <div key={i} className="flex flex-col gap-3">
+        <div className="aspect-[4/5] rounded-xl bg-surface-muted" />
+        <div className="h-4 w-2/3 rounded bg-surface-muted" />
+        <div className="h-4 w-1/4 rounded bg-surface-muted" />
+      </div>
+    ))}
+  </div>
+);
 
 /**
  * Category listing: banner, filters, and ProductList for `?cat=` (default all-products).
@@ -26,31 +38,37 @@ const ListPage = async ({ searchParams }: { searchParams: any }) => {
   const cat = await wixClient.collections.getCollectionBySlug(
     params.cat || "all-products"
   );
+  const heading = cat?.collection?.name || "All products";
 
   return (
-    <div className="px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative">
-      {/* CAMPAIGN */}
-      <div className="hidden bg-pink-50 px-4 sm:flex justify-between h-64">
-        <div className="w-2/3 flex flex-col items-center justify-center gap-8">
-          <h1 className="text-4xl font-semibold leading-[48px] text-gray-700">
-            Grab up to 50% off on <br />
-            Selected Products
+    <div className="max-w-[1440px] mx-auto px-6 md:px-10 lg:px-16 py-8 md:py-12">
+      {/* EDITORIAL BANNER */}
+      <div className="bg-surface border border-border rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-[1.4fr_0.6fr] min-h-[200px]">
+        <div className="p-8 md:p-12 flex flex-col justify-center gap-3">
+          <span className="text-xs font-mono text-accent">Collection</span>
+          <h1 className="text-3xl md:text-4xl font-medium tracking-tight text-ink">
+            {heading}
           </h1>
-          <button className="rounded-3xl bg-lama text-white w-max py-3 px-5 text-sm ">
-            Buy Now
-          </button>
+          <p className="text-sm md:text-base text-ink-secondary max-w-md">
+            Filter by product type, price range, or sort order to find the right piece.
+          </p>
         </div>
-        <div className="relative w-1/3">
-          <Image src="/woman.png" alt="" fill className="object-contain" />
+        <div className="hidden sm:block relative bg-surface-muted">
+          <Image
+            src="/woman.png"
+            alt=""
+            fill
+            sizes="30vw"
+            className="object-contain object-bottom"
+          />
         </div>
       </div>
+
       {/* FILTER */}
       <Filter />
+
       {/* PRODUCTS */}
-      <h1 className="mt-12 text-xl font-semibold">
-        {cat?.collection?.name} For You!
-      </h1>
-      <Suspense fallback={"loading"}>
+      <Suspense fallback={<GridFallback />}>
         <ProductList
           categoryId={
             cat.collection?._id || "00000000-000000-000000-000000000001"

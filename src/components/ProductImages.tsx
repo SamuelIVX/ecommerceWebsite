@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Product media gallery — large selected image plus clickable thumbnails.
+ * Product media gallery — large 4:5 selected image plus clickable thumbnail buttons.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Image from "next/image";
@@ -14,38 +14,51 @@ import { useState } from "react";
  * @example
  * <ProductImages items={product.media?.items} />
  */
-const ProductImages = ({ items }: { items: any }) => {
+const ProductImages = ({
+  items,
+  altText = "",
+}: {
+  items: any;
+  altText?: string;
+}) => {
   const [index, setIndex] = useState(0);
   const mediaItems = Array.isArray(items) ? items : [];
   const activeUrl = mediaItems[index]?.image?.url || "/product.png";
 
   return (
-    <div className="">
-      <div className="h-[500px] relative">
+    <div className="flex flex-col gap-4">
+      <div className="aspect-[4/5] relative rounded-2xl overflow-hidden bg-surface-muted border border-border/70">
         <Image
           src={activeUrl}
-          alt=""
+          alt={altText}
           fill
-          sizes="50vw"
-          className="object-cover rounded-md"
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover"
         />
       </div>
       {mediaItems.length > 0 && (
-        <div className="flex justify-between gap-4 mt-8">
+        <div className="grid grid-cols-4 gap-3">
           {mediaItems.map((item: any, i: number) => (
-            <div
-              className="w-1/4 h-32 relative gap-4 mt-8 cursor-pointer"
+            <button
+              type="button"
               key={item._id ?? i}
               onClick={() => setIndex(i)}
+              aria-label={`View image ${i + 1}`}
+              aria-pressed={index === i}
+              className={`aspect-square relative rounded-xl overflow-hidden bg-surface-muted border transition-[border-color,opacity] duration-200 cursor-pointer ${
+                index === i
+                  ? "border-accent ring-1 ring-accent opacity-100"
+                  : "border-border opacity-75 hover:opacity-100"
+              }`}
             >
               <Image
                 src={item.image?.url || "/product.png"}
                 alt=""
                 fill
-                sizes="30vw"
-                className="object-cover rounded-md"
+                sizes="15vw"
+                className="object-cover"
               />
-            </div>
+            </button>
           ))}
         </div>
       )}

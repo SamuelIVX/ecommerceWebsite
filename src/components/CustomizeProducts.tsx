@@ -1,9 +1,8 @@
 "use client";
 
 /**
- * Variant option picker — selects Wix product options, matches a variant by
- * selected choices, and hands off to `Add` with the chosen variant id.
- * Choice buttons are stock-gated; the matched variant is not re-checked for stock.
+ * Variant option picker — selects Wix product options, matches a variant once
+ * every option group is chosen, and hands off to `Add`.
  */
 import { products } from "@wix/stores";
 import { useMemo, useState } from "react";
@@ -11,8 +10,6 @@ import Add from "./Add";
 
 /**
  * Option choosers that match selected choices to a variant and render `Add`.
- * Choice buttons are stock-gated; the matched variant itself is not re-checked
- * for stock before `Add` (zero-stock fallback still renders).
  * @param productId - Catalog product id passed to add-to-cart.
  * @param variants - Available Wix variants for stock/choice matching.
  * @param productOptions - Option groups (color/size/etc.) rendered as choosers.
@@ -37,7 +34,11 @@ const CustomizeProducts = ({
     [key: string]: string;
   }>({});
 
+  const allSelected =
+    Object.keys(selectedOptions).length === productOptions.length;
+
   const selectedVariant = useMemo(() => {
+    if (!allSelected) return undefined;
     return variants.find((v) => {
       const variantChoices = v.choices;
       if (!variantChoices) return false;
@@ -45,7 +46,7 @@ const CustomizeProducts = ({
         ([key, value]) => variantChoices[key] === value
       );
     });
-  }, [selectedOptions, variants]);
+  }, [allSelected, selectedOptions, variants]);
 
   const handleOptionSelect = (optionType: string, choice: string) => {
     setSelectedOptions((prev) => ({ ...prev, [optionType]: choice }));
@@ -71,9 +72,16 @@ const CustomizeProducts = ({
   return (
     <div className="flex flex-col gap-6">
       {productOptions.map((option) => (
-        <div className="flex flex-col gap-4" key={option.name}>
-          <h4 className="font-medium">Choose a {option.name}</h4>
-          <ul className="flex items-center gap-3">
+        <div className="flex flex-col gap-3" key={option.name}>
+          <div className="flex items-center justify-between text-sm">
+            <h3 className="font-medium text-ink">Choose a {option.name}</h3>
+            {selectedOptions[option.name!] && (
+              <span className="text-xs text-ink-muted">
+                {selectedOptions[option.name!]}
+              </span>
+            )}
+          </div>
+          <ul className="flex flex-wrap items-center gap-2.5">
             {option.choices?.map((choice) => {
               const disabled = !isVariantInStock({
                 ...selectedOptions,
@@ -83,44 +91,46 @@ const CustomizeProducts = ({
               const selected =
                 selectedOptions[option.name!] === choice.description;
 
-              const clickHandler = disabled
-                ? undefined
-                : () => handleOptionSelect(option.name!, choice.description!);
-
               return option.name === "Color" ? (
-                <li
-                  className="w-8 h-8 rounded-full ring-1 ring-gray-300 relative"
-                  style={{
-                    backgroundColor: choice.value,
-                    cursor: disabled ? "not allowed" : "pointer",
-                  }}
-                  key={choice.value}
-                  onClick={clickHandler}
-                >
-                  {selected && (
-                    <div className="absolute w-10 h-10 rounded-full ring-2 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
-                  )}
-                  {disabled && (
-                    <div className="absolute w-10 h-[2px] bg-red-400 rotate-45 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
-                  )}
+                <li key={choice.value}>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    aria-label={`Color ${choice.description}`}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      handleOptionSelect(option.name!, choice.description!)
+                    }
+                    className={`w-8 h-8 rounded-full border border-border relative cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 transition-transform duration-150 ${
+                      selected ? "ring-2 ring-accent ring-offset-2" : ""
+                    }`}
+                    style={{ backgroundColor: choice.value }}
+                  >
+                    {disabled && (
+                      <span
+                        aria-hidden="true"
+                        className="block absolute inset-x-0 top-1/2 h-[1.5px] bg-ink -rotate-45"
+                      />
+                    )}
+                  </button>
                 </li>
               ) : (
-                <li
-                  className="ring-1 ring-lama text-lama rounded-md py-1 px-4 text-sm"
-                  style={{
-                    cursor: disabled ? "not allowed" : "pointer",
-                    backgroundColor: selected
-                      ? "#f35c7a"
-                      : disabled
-                      ? "#FBCDEB"
-                      : "white",
-                    color: selected || disabled ? "white" : "#f35c7a",
-                    boxShadow: disabled ? "none" : "",
-                  }}
-                  key={choice.value}
-                  onClick={clickHandler}
-                >
-                  {choice.description}
+                <li key={choice.value}>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      handleOptionSelect(option.name!, choice.description!)
+                    }
+                    className={`h-9 px-4 rounded-lg border text-sm font-medium transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+                      selected
+                        ? "bg-accent border-accent text-white"
+                        : "bg-canvas border-border text-ink hover:border-accent hover:text-accent"
+                    }`}
+                  >
+                    {choice.description}
+                  </button>
                 </li>
               );
             })}
@@ -134,30 +144,6 @@ const CustomizeProducts = ({
         }
         stockNumber={selectedVariant?.stock?.quantity || 0}
       />
-      {/* COLOR */}
-      {/* 
-          <ul className="flex items-center gap-3">
-            <li className="w-8 h-8 rounded-full ring-1 ring-gray-300 cursor-pointer relative bg-red-500">
-              <div className="absolute w-10 h-10 rounded-full ring-2 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
-            </li>
-            <li className="w-8 h-8 rounded-full ring-1 ring-gray-300 cursor-pointer relative bg-blue-500"></li>
-            <li className="w-8 h-8 rounded-full ring-1 ring-gray-300 cursor-not-allowed relative bg-green-500 ">
-              <div className="absolute w-10 h-[2px] bg-red-400 rotate-45 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
-            </li>
-          </ul> */}
-      {/* OTHERS */}
-      {/* <h4 className="font-medium">Choose a size</h4>
-      <ul className="flex items-center gap-3">
-        <li className="ring-1 ring-lama text-lama rounded-md py-1 px-4 text-sm cursor-pointer">
-          Small
-        </li>
-        <li className="ring-1 ring-lama text-white bg-lama rounded-md py-1 px-4 text-sm cursor-pointer">
-          Medium
-        </li>
-        <li className="ring-1 ring-pink-200 text-white bg-pink-200 rounded-md py-1 px-4 text-sm cursor-not-allowed">
-          Large
-        </li>
-      </ul> */}
     </div>
   );
 };

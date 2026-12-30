@@ -44,7 +44,7 @@ describe("CategoryList", () => {
     const { container } = render(await CategoryList());
     expect(container.querySelector("img")).toHaveAttribute("src", "/category.png");
     expect(screen.getByRole("link")).toHaveAttribute("href", "/list?cat=shoes");
-    expect(screen.getByRole("heading", { name: "Shoes" })).toHaveClass("text-xl");
+    expect(screen.getByRole("heading", { name: "Shoes" })).toHaveClass("text-base");
   });
 
   it("renders collection media URL when present", async () => {

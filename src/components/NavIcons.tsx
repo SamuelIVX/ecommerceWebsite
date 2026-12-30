@@ -1,11 +1,10 @@
 "use client";
 
 /**
- * Navbar profile / notifications / cart icons. Loads the cart on mount, opens
+ * Navbar profile / notifications / bag controls. Loads the cart on mount, opens
  * CartModel, and handles logout (clears `refreshToken` cookie). SECURITY:
  * logout clears the refresh token cookie.
  */
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,6 +13,7 @@ import { useWixClient } from "@/hooks/useWixClient";
 import Cookies from "js-cookie";
 import { useCartStore } from "@/hooks/useCartStore";
 import { REFRESH_TOKEN_COOKIE } from "@/lib/authCookies";
+import { BagIcon, BellIcon, UserIcon } from "./Icons";
 
 /**
  * Profile menu + cart badge; redirects unauthenticated profile clicks to /login.
@@ -38,6 +38,7 @@ const NavIcons = () => {
       router.push("/login");
     } else {
       setIsProfileOpen((prev) => !prev);
+      setIsCartOpen(false);
     }
   };
 
@@ -47,7 +48,7 @@ const NavIcons = () => {
     const { logoutUrl } = await wixClient.auth.logout(window.location.href);
     setIsLoading(false);
     setIsProfileOpen(false);
-    router.push(logoutUrl);
+    window.location.assign(logoutUrl);
   };
 
   const { counter, getCart } = useCartStore();
@@ -57,45 +58,57 @@ const NavIcons = () => {
   }, [wixClient, getCart]);
 
   return (
-    <div className="flex items-center gap-4 xl:gap-6 relative">
-      <button onClick={handleProfile} className="cursor-pointer" aria-label="Profile">
-        <Image
-          src="/profile.png"
-          alt=""
-          width={22}
-          height={22}
-          className="cursor-pointer"
-        />
+    <div className="flex items-center gap-2 relative">
+      <button
+        type="button"
+        onClick={handleProfile}
+        className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-200 cursor-pointer"
+        aria-label="Profile"
+        aria-expanded={isProfileOpen}
+      >
+        <UserIcon />
       </button>
       {isProfileOpen && (
-        <div className="absolute p-4 rounded-md top-12 left-0 bg-white text-sm shadow-[0_3px_10px_rgb(0,0,0,0.2)] z-20">
-          <Link href="/">Profile</Link>
+        <div className="absolute right-10 top-12 w-44 p-2 rounded-xl border border-border bg-surface-elevated text-sm shadow-sm z-30">
+          <Link
+            href="/list?cat=all-products"
+            className="block px-3 py-2 rounded-lg text-ink-secondary hover:bg-surface hover:text-ink transition-colors duration-200"
+            onClick={() => setIsProfileOpen(false)}
+          >
+            Browse catalog
+          </Link>
           <button
-            className="mt-2 block cursor-pointer"
+            type="button"
+            className="w-full text-left px-3 py-2 rounded-lg text-ink-secondary hover:bg-surface hover:text-accent transition-colors duration-200 cursor-pointer"
             onClick={handleLogout}
           >
-            {isLoading ? "Logging Out..." : "Logout"}
+            {isLoading ? "Logging out..." : "Log out"}
           </button>
         </div>
       )}
-      <button className="cursor-pointer" aria-label="Notifications">
-        <Image
-          src="/notification.png"
-          alt=""
-          width={22}
-          height={22}
-          className="cursor-pointer"
-        />
+      <button
+        type="button"
+        className="w-9 h-9 rounded-lg flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-200 cursor-pointer"
+        aria-label="Notifications"
+      >
+        <BellIcon />
       </button>
       <button
-        className="relative cursor-pointer"
-        onClick={() => setIsCartOpen((prev) => !prev)}
+        type="button"
+        className="relative w-9 h-9 rounded-lg flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-surface transition-colors duration-200 cursor-pointer"
+        onClick={() => {
+          setIsCartOpen((prev) => !prev);
+          setIsProfileOpen(false);
+        }}
         aria-label="Shopping cart"
+        aria-expanded={isCartOpen}
       >
-        <Image src="/cart.png" alt="" width={22} height={22} />
-        <div className="absolute -top-4 -right-4 w-6 h-6 bg-lama rounded-full text-white text-sm flex items-center justify-center">
-          {counter}
-        </div>
+        <BagIcon />
+        {counter > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-accent rounded-full text-white text-[11px] font-medium font-mono tabular-nums flex items-center justify-center leading-none">
+            {counter}
+          </span>
+        )}
       </button>
       {isCartOpen && <CartModel />}
     </div>
