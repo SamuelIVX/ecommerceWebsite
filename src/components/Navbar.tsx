@@ -1,20 +1,25 @@
 "use client";
 
 /**
- * Site header — mobile hamburger menu vs desktop nav + SearchBar + NavIcons.
+ * Sticky site header — mobile menu vs desktop nav, SearchBar, and NavIcons.
  * NavIcons is dynamically imported with `ssr: false` because it reads cookies
- * / Wix client state.
+ * and Wix client state.
  */
 import Link from "next/link";
 import Menu from "./Menu";
-import Image from "next/image";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
 
 const NavIcons = dynamic(() => import("./NavIcons"), { ssr: false });
 
+const NAV_LINKS = [
+  { href: "/list?cat=all-products", label: "Shop" },
+  { href: "/list?sort=desc+lastUpdated", label: "New arrivals" },
+  { href: "/#categories", label: "Collections" },
+];
+
 /**
- * Responsive Horizon navbar shared by every page via RootLayout.
+ * Responsive Horizon header shared by every page via RootLayout.
  * @returns Header chrome (mobile menu / desktop nav + SearchBar + NavIcons).
  * @example
  * // Mounted from RootLayout
@@ -22,37 +27,54 @@ const NavIcons = dynamic(() => import("./NavIcons"), { ssr: false });
  */
 const Navbar = () => {
   return (
-    <div className="h-20 px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative">
-      {/* MOBILE */}
-      <div className="h-full flex items-center justify-between md:hidden">
-        <Link href="/">
-          <div className="text-2xl tracking-wide">Horizon</div>
-        </Link>
-        <Menu />
-      </div>
-      {/* BIGGER SCREENS */}
-      <div className="hidden md:flex items-center justify-between gap-8 h-full">
-        {/* LEFT SIDE OF THE NAVBAR*/}
-        <div className="w-1/3 xl:w-1/2 flex items-center gap-12">
-          <Link href="/" className="flex items-center gap-3">
-            <Image src="/logo.png" alt="" width={24} height={24} />
-            <div className="text-2xl tracking-wide">Horizon</div>
+    <header className="sticky top-0 z-40 h-16 border-b border-border bg-surface/95 backdrop-blur-sm">
+      <div className="h-full max-w-[1440px] mx-auto px-6 md:px-10 lg:px-16">
+        {/* MOBILE */}
+        <div className="h-full flex items-center justify-between md:hidden">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-lg font-medium tracking-tight text-ink"
+          >
+            <span
+              className="w-2 h-2 rounded-full bg-accent"
+              aria-hidden="true"
+            />
+            <span>Horizon</span>
           </Link>
-          <div className="hidden xl:flex gap-4">
-            <Link href="/">Homepage</Link>
-            <Link href="/">Shop</Link>
-            <Link href="/">Deals</Link>
-            <Link href="/">About</Link>
-            <Link href="/">Contact</Link>
+          <Menu />
+        </div>
+        {/* DESKTOP */}
+        <div className="hidden md:flex items-center justify-between gap-8 h-full">
+          <div className="flex items-center gap-10">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 text-lg font-medium tracking-tight text-ink whitespace-nowrap"
+            >
+              <span
+                className="w-2 h-2 rounded-full bg-accent"
+                aria-hidden="true"
+              />
+              <span>Horizon</span>
+            </Link>
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className="text-sm text-ink-secondary hover:text-accent transition-colors duration-200 whitespace-nowrap"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <div className="flex items-center justify-end gap-6 flex-1 max-w-xl">
+            <SearchBar />
+            <NavIcons />
           </div>
         </div>
-        {/* RIGHT SIDE OF THE NAVBAR*/}
-        <div className="w-2/3 xl:w-1/2 flex items-center justify-between gap-8">
-          <SearchBar />
-          <NavIcons />
-        </div>
       </div>
-    </div>
+    </header>
   );
 };
 

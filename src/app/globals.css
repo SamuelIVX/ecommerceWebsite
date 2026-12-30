@@ -1,7 +1,63 @@
 @import "tailwindcss";
 
 @theme {
-  --color-lama: #f35c7a;
+  /* Palette — layered botanical sage & deep forest emerald + muted brass */
+  --color-canvas: #ebf2ee;
+  --color-surface: #dfeae3;
+  --color-surface-elevated: #f6faf7;
+  --color-surface-muted: #d5e3da;
+  --color-border: #c5d6cb;
+  --color-ink: #0b241c;
+  --color-ink-secondary: #2c473c;
+  --color-ink-muted: #425f53;
+  --color-forest: #0a3327;
+  --color-forest-soft: #134a39;
+  --color-accent: #046c4e;
+  --color-accent-hover: #03543f;
+  --color-accent-soft: #d7ede3;
+  --color-brass: #a15c07;
+  --color-danger: #a8283a;
+  /* Legacy alias retained for existing utility references */
+  --color-lama: #046c4e;
+
+  /* Typography — zero-fetch geometric sans + tabular mono */
+  --font-sans: "Avenir Next", "Inter", "Segoe UI", "Helvetica Neue", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+    monospace;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .scrollbar-hide::-webkit-scrollbar {

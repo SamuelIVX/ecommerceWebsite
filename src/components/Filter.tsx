@@ -1,15 +1,13 @@
 "use client";
 
 /**
- * List-page filter controls — writes type/min/max/sort (and the broken `cat`
- * select) into the URL search params via `router.replace`. Note: both `cat`
- * options currently use `value=""`, so that control is non-functional.
+ * List-page filter controls — writes type/min/max/sort into the URL search
+ * params via `router.replace`.
  */
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 
 /**
  * Client filter bar for `/list` — updates type/min/max/sort query params.
- * Note: both `cat` options use `value=""`, so that control is non-functional.
  * @returns The filter form controls.
  * @example
  * // Mounted on /list above ProductList
@@ -25,67 +23,62 @@ const Filter = () => {
   ) => {
     const { name, value } = e.target;
     const params = new URLSearchParams(searchParams);
-    params.set(name, value);
+    if (value) {
+      params.set(name, value);
+    } else {
+      params.delete(name);
+    }
     replace(`${pathname}?${params.toString()}`);
   };
 
   return (
-    <div className="mt-12 flex justify-between">
-      <div className="flex gap-6 flex-wrap">
+    <div className="mt-8 pb-6 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         <select
           name="type"
-          id=""
-          className="py-2 px-4 rounded-2xl text-xs font-medium bg-[#EBEDED]"
+          aria-label="Product type"
+          className="h-9 px-3 rounded-lg border border-border bg-canvas text-xs font-medium text-ink focus:border-accent outline-none cursor-pointer"
           onChange={handleFilterChange}
+          defaultValue={searchParams.get("type") || ""}
         >
-          <option>Type</option>
+          <option value="">All types</option>
           <option value="physical">Physical</option>
           <option value="digital">Digital</option>
         </select>
         <input
-          type="text"
+          type="number"
           name="min"
-          placeholder="min price"
-          className="text-xs rounded-2xl pl-2 w-24 ring-1 ring-gray-400"
+          min="0"
+          aria-label="Minimum price"
+          placeholder="Min price"
+          className="h-9 px-3 w-28 rounded-lg border border-border bg-surface text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:bg-canvas outline-none font-mono tabular-nums"
           onChange={handleFilterChange}
+          defaultValue={searchParams.get("min") || ""}
         />
         <input
-          type="text"
+          type="number"
           name="max"
-          placeholder="max price"
-          className="text-xs rounded-2xl pl-2 w-24 ring-1 ring-gray-400"
+          min="0"
+          aria-label="Maximum price"
+          placeholder="Max price"
+          className="h-9 px-3 w-28 rounded-lg border border-border bg-surface text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:bg-canvas outline-none font-mono tabular-nums"
           onChange={handleFilterChange}
+          defaultValue={searchParams.get("max") || ""}
         />
-        <select
-          name="cat"
-          id=""
-          className="py-2 px-4 rounded-2xl text-xs font-medium bg-[#EBEDED]"
-          onChange={handleFilterChange}
-        >
-          <option>Category</option>
-          <option value="">New Arrival</option>
-          <option value="">Popular</option>
-        </select>
-        <select
-          name="Filter"
-          id=""
-          className="py-2 px-4 rounded-2xl text-xs font-medium bg-[#EBEDED]"
-        >
-          <option>All Filters</option>
-        </select>
       </div>
-      <div className="">
+      <div>
         <select
           name="sort"
-          id=""
-          className="py-2 px-4 rounded-2xl text-xs font-medium bg-white ring-1 ring-gray-400"
+          aria-label="Sort products"
+          className="h-9 px-3 rounded-lg border border-border bg-canvas text-xs font-medium text-ink focus:border-accent outline-none cursor-pointer"
           onChange={handleFilterChange}
+          defaultValue={searchParams.get("sort") || ""}
         >
-          <option>Sort By</option>
-          <option value="asc price">Price (low to high)</option>
-          <option value="desc price">Price (high to low)</option>
-          <option value="asc lastUpdated">Newest</option>
-          <option value="desc lastUpdated">Oldest</option>
+          <option value="">Sort by</option>
+          <option value="asc price">Price: low to high</option>
+          <option value="desc price">Price: high to low</option>
+          <option value="desc lastUpdated">Newest</option>
+          <option value="asc lastUpdated">Oldest</option>
         </select>
       </div>
     </div>

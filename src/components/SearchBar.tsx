@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Product name search form — pushes `/list?name=<query>` on submit.
+ * Product name search form — pushes URL-encoded `/list?name=<query>` on submit.
  */
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { SearchIcon } from "./Icons";
 
 /**
  * Desktop navbar search — pushes `/list?name=<query>` on submit.
@@ -19,27 +19,27 @@ const SearchBar = () => {
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const name = formData.get("name") as string;
+    const name = String(formData.get("name") || "").trim();
 
     if (name) {
-      router.push(`/list?name=${name}`);
+      router.push(`/list?name=${encodeURIComponent(name)}`);
     }
   };
 
   return (
     <form
-      className="flex items-center justify-between gap-4 bg-gray-100 p-2 rounded-md flex-1"
+      role="search"
+      className="flex items-center gap-2 h-9 px-3 rounded-lg bg-surface border border-border focus-within:border-accent transition-colors duration-200 flex-1 max-w-xs"
       onSubmit={handleSearch}
     >
+      <SearchIcon className="w-4 h-4 text-ink-muted shrink-0" />
       <input
-        type="text"
+        type="search"
         name="name"
+        aria-label="Search products"
         placeholder="Search"
-        className="flex-1 bg-transparent outline-none"
+        className="w-full bg-transparent text-sm text-ink placeholder:text-ink-muted outline-none"
       />
-      <button className="cursor-pointer">
-        <Image src="/search.png" alt="" width={16} height={16} />
-      </button>
     </form>
   );
 };

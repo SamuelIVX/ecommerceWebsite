@@ -40,19 +40,30 @@ describe("ProductImages", () => {
       { _id: "1", image: { url: "https://example.com/one.jpg" } },
       { _id: "2", image: { url: "https://example.com/two.jpg" } },
     ];
-    const { container } = render(<ProductImages items={items} />);
+    const { container } = render(<ProductImages items={items} altText="Canvas Tote" />);
 
     const images = container.querySelectorAll("img");
+    const buttons = container.querySelectorAll("button");
     expect(images).toHaveLength(3);
     expect(images[0]).toHaveAttribute("src", "https://example.com/one.jpg");
+    expect(images[0]).toHaveAttribute("alt", "Canvas Tote");
+    expect(buttons[0]).toHaveAttribute("aria-label", "View image 1");
+    expect(buttons[0]).toHaveAttribute("aria-pressed", "true");
+    expect(buttons[0]).toHaveClass("border-accent", "ring-1", "ring-accent", "opacity-100");
+    expect(buttons[1]).toHaveAttribute("aria-label", "View image 2");
+    expect(buttons[1]).toHaveAttribute("aria-pressed", "false");
+    expect(buttons[1]).toHaveClass("border-border", "opacity-75");
 
-    fireEvent.click(images[2]);
+    fireEvent.click(buttons[1]);
     expect(container.querySelectorAll("img")[0]).toHaveAttribute(
       "src",
       "https://example.com/two.jpg"
     );
+    expect(buttons[0]).toHaveAttribute("aria-pressed", "false");
+    expect(buttons[1]).toHaveAttribute("aria-pressed", "true");
+    expect(buttons[1]).toHaveClass("border-accent", "ring-1", "ring-accent", "opacity-100");
 
-    fireEvent.click(container.querySelectorAll("img")[1]);
+    fireEvent.click(buttons[0]);
     expect(container.querySelectorAll("img")[0]).toHaveAttribute(
       "src",
       "https://example.com/one.jpg"

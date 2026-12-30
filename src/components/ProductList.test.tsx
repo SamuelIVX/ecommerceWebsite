@@ -236,11 +236,11 @@ describe("ProductList", () => {
     expect(descending).not.toHaveBeenCalled();
   });
 
-  it("renders product details, sanitized shortDesc, and Add to Cart as a sibling link", async () => {
+  it("renders product details, sanitized shortDesc, and View product as a sibling link", async () => {
     const { container } = render(await ProductList({ categoryId: "cat-1" }));
 
     expect(screen.getByText("Tee")).toBeInTheDocument();
-    expect(screen.getByText("$25")).toBeInTheDocument();
+    expect(screen.getByText("$25.00")).toBeInTheDocument();
     expect(screen.getByText("Soft cotton")).toBeInTheDocument();
     expect(container.querySelector("script")).toBeNull();
 
@@ -248,11 +248,11 @@ describe("ProductList", () => {
     expect(imgs[0]).toHaveAttribute("src", "https://example.com/tee.jpg");
     expect(imgs[1]).toHaveAttribute("src", "https://example.com/tee-2.jpg");
 
-    const addLink = screen.getByRole("link", { name: "Add to Cart" });
-    expect(addLink).toHaveAttribute("href", "/tee");
-    expect(addLink.parentElement?.tagName).not.toBe("A");
+    const viewLink = screen.getByRole("link", { name: "View product" });
+    expect(viewLink).toHaveAttribute("href", "/tee");
+    expect(viewLink.parentElement?.tagName).not.toBe("A");
     expect(
-      screen.queryByRole("button", { name: "Add to Cart" })
+      screen.queryByRole("button", { name: "View product" })
     ).not.toBeInTheDocument();
   });
 

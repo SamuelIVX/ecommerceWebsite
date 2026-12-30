@@ -1,41 +1,61 @@
 "use client";
 
 /**
- * Mobile full-screen nav overlay toggled from the hamburger icon.
- * Link targets are currently empty placeholders.
+ * Mobile navigation drawer toggled from the header menu button.
  */
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useCartStore } from "@/hooks/useCartStore";
+import { CloseIcon, MenuIcon } from "./Icons";
+
+const MOBILE_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/list?cat=all-products", label: "Shop" },
+  { href: "/list?sort=desc+lastUpdated", label: "New arrivals" },
+  { href: "/#categories", label: "Collections" },
+  { href: "/login", label: "Account" },
+];
 
 /**
- * Compact mobile menu for the navbar.
- * @returns Hamburger toggle and full-screen overlay links.
+ * Compact mobile menu for the navbar with live cart count.
+ * @returns Menu toggle button and slide-over navigation panel.
  * @example
  * <Menu />
  */
 const Menu = () => {
   const [open, setOpen] = useState(false);
+  const { counter } = useCartStore();
+
   return (
-    <div className="">
-      <Image
-        src="/menu.png"
-        alt=""
-        width={28}
-        height={28}
-        className="cursor-pointer"
+    <div>
+      <button
+        type="button"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-      />
+        className="w-9 h-9 rounded-lg flex items-center justify-center text-ink hover:bg-surface transition-colors duration-200 cursor-pointer"
+      >
+        {open ? <CloseIcon /> : <MenuIcon />}
+      </button>
       {open && (
-        <div className="absolute bg-black text-white left-0 top-20 w-full h-[calc(100vh-80px)] flex flex-col items-center justify-center gap-8 text-xl z-10">
-          <Link href="">Homepage</Link>
-          <Link href="">Shop</Link>
-          <Link href="">Deals</Link>
-          <Link href="">About</Link>
-          <Link href="">Contact</Link>
-          <Link href="">Logout</Link>
-          <Link href="">Cart{1}</Link>
-        </div>
+        <nav
+          aria-label="Mobile"
+          className="absolute left-0 top-16 w-full h-[calc(100svh-64px)] bg-canvas border-t border-border px-6 py-8 flex flex-col gap-2 z-40"
+        >
+          {MOBILE_LINKS.map((link) => (
+            <Link
+              key={link.label}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              className="py-3 text-xl font-medium tracking-tight text-ink border-b border-border/70 hover:text-accent transition-colors duration-200"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <div className="pt-6 text-sm text-ink-muted font-mono tabular-nums">
+            Bag items: {counter}
+          </div>
+        </nav>
       )}
     </div>
   );

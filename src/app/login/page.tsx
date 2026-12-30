@@ -8,7 +8,7 @@
  */
 import { useWixClient } from "@/hooks/useWixClient";
 import { LoginState } from "@wix/sdk";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 import { REFRESH_TOKEN_COOKIE } from "@/lib/authCookies";
@@ -35,9 +35,11 @@ const LoginPage = () => {
 
   const isLoggedIn = wixClient.auth.loggedIn();
 
-  if (isLoggedIn) {
-    router.push("/");
-  }
+  useEffect(() => {
+    if (isLoggedIn) {
+      router.push("/");
+    }
+  }, [isLoggedIn, router]);
 
   const [mode, setMode] = useState(MODE.LOGIN);
   const [username, setUsername] = useState("");
@@ -103,7 +105,7 @@ const LoginPage = () => {
           break;
       }
       switch (response?.loginState) {
-        case LoginState.SUCCESS:
+        case LoginState.SUCCESS: {
           setMessage("Successful! You are being redirected.");
           const tokens = await wixClient.auth.getMemberTokensForDirectLogin(
             response.data.sessionToken!
@@ -114,6 +116,7 @@ const LoginPage = () => {
           wixClient.auth.setTokens(tokens);
           router.push("/");
           break;
+        }
         case LoginState.FAILURE:
           if (
             response.errorCode === "invalidEmail" ||
@@ -146,96 +149,137 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="h-[calc(100vh-80px)] px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64 flex items-center justify-center">
-      <form className="flex flex-col gap-8" onSubmit={handleSubmit}>
-        <h1 className="text-2xl font-semibold">{formTitle}</h1>
-        {mode === MODE.REGISTER ? (
-          <div className="flex flex-col gap-2">
-            <label className="text-sm text-gray-700">Username</label>
+    <div className="min-h-[calc(100svh-64px)] bg-surface px-6 py-16 flex items-center justify-center">
+      <form
+        className="w-full max-w-md bg-canvas border border-border rounded-2xl p-8 md:p-10 flex flex-col gap-6"
+        onSubmit={handleSubmit}
+      >
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2 text-xs font-mono text-ink-muted">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span>Horizon account</span>
+          </div>
+          <h1 className="text-2xl font-medium tracking-tight text-ink">
+            {formTitle}
+          </h1>
+        </div>
+
+        {mode === MODE.REGISTER && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="auth-username" className="text-xs font-medium text-ink-secondary">
+              Username
+            </label>
             <input
+              id="auth-username"
               type="text"
               name="username"
-              placeholder="JohnF12"
-              className="ring-2 ring-gray-300 rounded-md p-4"
+              placeholder="johndoe"
+              className="h-11 px-3 rounded-lg bg-surface border border-border text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:bg-canvas outline-none transition-colors duration-200"
               onChange={(e) => setUsername(e.target.value)}
             />
           </div>
-        ) : null}
+        )}
+
         {mode !== MODE.EMAIL_VERIFICATION ? (
-          <div className="flex flex-col gap-2">
-            <label className="text-sm text-gray-700">Email</label>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="auth-email" className="text-xs font-medium text-ink-secondary">
+              Email
+            </label>
             <input
+              id="auth-email"
               type="email"
               name="email"
-              placeholder="john@gmail.com"
-              className="ring-2 ring-gray-300 rounded-md p-4"
+              placeholder="you@example.com"
+              className="h-11 px-3 rounded-lg bg-surface border border-border text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:bg-canvas outline-none transition-colors duration-200"
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
-            <label className="text-sm text-gray-700">Verification Code</label>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="auth-code" className="text-xs font-medium text-ink-secondary">
+              Verification code
+            </label>
             <input
+              id="auth-code"
               type="text"
               name="emailCode"
-              placeholder="Code"
-              className="ring-2 ring-gray-300 rounded-md p-4"
+              placeholder="Enter code"
+              className="h-11 px-3 rounded-lg bg-surface border border-border text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:bg-canvas outline-none font-mono transition-colors duration-200"
               onChange={(e) => setEmailCode(e.target.value)}
             />
           </div>
         )}
-        {mode === MODE.LOGIN || mode === MODE.REGISTER ? (
-          <div className="flex flex-col gap-2">
-            <label className="text-sm text-gray-700">Password</label>
+
+        {(mode === MODE.LOGIN || mode === MODE.REGISTER) && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="auth-password" className="text-xs font-medium text-ink-secondary">
+              Password
+            </label>
             <input
+              id="auth-password"
               type="password"
               name="password"
               placeholder="Enter your password"
-              className="ring-2 ring-gray-300 rounded-md p-4"
+              className="h-11 px-3 rounded-lg bg-surface border border-border text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:bg-canvas outline-none transition-colors duration-200"
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-        ) : null}
+        )}
+
         {mode === MODE.LOGIN && (
-          <div
-            className="text-sm underline cursor-pointer"
+          <button
+            type="button"
+            className="text-xs text-ink-secondary hover:text-accent underline underline-offset-4 w-max cursor-pointer transition-colors duration-200"
             onClick={() => setMode(MODE.RESET_PASSWORD)}
           >
-            Forgot Password?
-          </div>
+            Forgot password
+          </button>
         )}
+
         <button
-          className="bg-lama text-white p-2 rounded-md disabled:bg-pink-200 disabled:cursor-not-allowed"
+          type="submit"
+          className="h-11 rounded-lg bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           disabled={isLoading}
         >
           {isLoading ? "Loading..." : buttonTitle}
         </button>
-        {error && <div className="text-red-600">{error}</div>}
-        {mode === MODE.LOGIN && (
-          <div
-            className="text-sm underline cursor-pointer"
-            onClick={() => setMode(MODE.REGISTER)}
-          >
-            {"Don't"} have an account
+
+        {error && (
+          <div role="alert" className="text-xs text-danger">
+            {error}
           </div>
         )}
-        {mode === MODE.REGISTER && (
-          <div
-            className="text-sm underline cursor-pointer"
-            onClick={() => setMode(MODE.LOGIN)}
-          >
-            Have an account?
-          </div>
-        )}
-        {mode === MODE.RESET_PASSWORD && (
-          <div
-            className="text-sm underline cursor-pointer"
-            onClick={() => setMode(MODE.LOGIN)}
-          >
-            Go back to Login
-          </div>
-        )}
-        {message && <div className="text-green-600 text-sm">{message}</div>}
+        {message && <div className="text-xs text-accent">{message}</div>}
+
+        <div className="pt-2 border-t border-border text-xs text-ink-secondary">
+          {mode === MODE.LOGIN && (
+            <button
+              type="button"
+              className="hover:text-accent underline underline-offset-4 cursor-pointer transition-colors duration-200"
+              onClick={() => setMode(MODE.REGISTER)}
+            >
+              {"Don't"} have an account? Register
+            </button>
+          )}
+          {mode === MODE.REGISTER && (
+            <button
+              type="button"
+              className="hover:text-accent underline underline-offset-4 cursor-pointer transition-colors duration-200"
+              onClick={() => setMode(MODE.LOGIN)}
+            >
+              Already have an account? Log in
+            </button>
+          )}
+          {mode === MODE.RESET_PASSWORD && (
+            <button
+              type="button"
+              className="hover:text-accent underline underline-offset-4 cursor-pointer transition-colors duration-200"
+              onClick={() => setMode(MODE.LOGIN)}
+            >
+              Back to log in
+            </button>
+          )}
+        </div>
       </form>
     </div>
   );
