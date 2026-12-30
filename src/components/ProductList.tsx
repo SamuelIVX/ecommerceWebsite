@@ -39,9 +39,9 @@ const ProductList = async ({
   let productQuery = wixClient.products
     .queryProducts()
     .startsWith("name", params?.name || "")
-    .eq("collectionIds" as any, categoryId)
-    .hasSome(
-      "productType" as any,
+    .hasSome("collectionIds", [categoryId])
+    .in(
+      "productType",
       params?.type ? [params.type] : ["physical", "digital"]
     )
     .gt("priceData.price", params?.min || 0)
