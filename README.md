@@ -27,7 +27,7 @@ This repository enforces required CI gates (Build/Lint) on all pull requests and
 
 ## Prerequisites
 
-- Node.js >=22.19.0 (CI uses 26; see `.nvmrc`)
+- Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` (CI uses 26; see `.nvmrc`)
 - npm or yarn
 
 ## Getting Started
