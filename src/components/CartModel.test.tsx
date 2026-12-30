@@ -62,6 +62,9 @@ describe("CartModel", () => {
         render(<CartModel />);
         expect(screen.getByText("Cart is Empty")).toBeInTheDocument();
         expect(
+            screen.getByRole("link", { name: "Browse catalog" })
+        ).toHaveAttribute("href", "/list?cat=all-products");
+        expect(
             screen.queryByRole("heading", { name: "Shopping Cart" })
         ).not.toBeInTheDocument();
     });
@@ -72,14 +75,42 @@ describe("CartModel", () => {
             counter: 1,
             isLoading: false,
         });
-        render(<CartModel />);
+        const { container } = render(<CartModel />);
 
         expect(screen.getByRole("heading", { name: "Shopping Cart" })).toBeInTheDocument();
         expect(screen.getByText("Test Product")).toBeInTheDocument();
         expect(screen.getByText("2 x")).toBeInTheDocument();
+        expect(screen.getByText("Qty 2")).toBeInTheDocument();
         expect(screen.getByText("AVAILABLE")).toBeInTheDocument();
+        expect(screen.getByText("$19.99")).toBeInTheDocument();
         expect(screen.getByText("$39.98")).toBeInTheDocument();
+        expect(container.querySelector("img")).toHaveAttribute(
+            "src",
+            "http://example.com/image.jpg"
+        );
         expect(screen.getByRole("button", { name: "Checkout" })).toBeInTheDocument();
+    });
+
+    it("omits quantity multiplier for single-quantity items and image when missing", () => {
+        useCartStore.setState({
+            cart: {
+                lineItems: [
+                    {
+                        _id: "item-2",
+                        productName: { original: "Solo Tee" },
+                        price: { amount: "10.00" },
+                        quantity: 1,
+                    },
+                ],
+            },
+            counter: 1,
+            isLoading: false,
+        });
+        const { container } = render(<CartModel />);
+        expect(screen.getByText("Solo Tee")).toBeInTheDocument();
+        expect(screen.queryByText("1 x")).not.toBeInTheDocument();
+        expect(container.querySelector("img")).not.toBeInTheDocument();
+        expect(screen.getByText("Subtotal").nextElementSibling).toHaveTextContent("$10.00");
     });
 
     it("calls removeItem with the client and item id", () => {
@@ -120,7 +151,7 @@ describe("CartModel", () => {
         expect(removeItem.mock.calls[0][1]).toBe("item-1");
     });
 
-    it("disables checkout while loading", () => {
+    it("disables checkout and remove while loading", () => {
         useCartStore.setState({
             cart: { lineItems: [item] },
             counter: 1,
@@ -128,5 +159,6 @@ describe("CartModel", () => {
         });
         render(<CartModel />);
         expect(screen.getByRole("button", { name: "Checkout" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Remove" })).toBeDisabled();
     });
 });

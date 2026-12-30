@@ -21,21 +21,50 @@ describe("Filter", () => {
   it("sets selected filter params and deletes cleared ones", () => {
     render(<Filter />);
 
-    fireEvent.change(screen.getByLabelText("Minimum price"), {
-      target: { name: "min", value: "20" },
-    });
+    const typeSelect = screen.getByLabelText("Product type") as HTMLSelectElement;
+    const minInput = screen.getByLabelText("Minimum price") as HTMLInputElement;
+    const maxInput = screen.getByLabelText("Maximum price") as HTMLInputElement;
+    const sortSelect = screen.getByLabelText("Sort products") as HTMLSelectElement;
+
+    expect(typeSelect).toHaveValue("physical");
+    expect(minInput).toHaveValue(null);
+    expect(maxInput).toHaveValue(null);
+    expect(sortSelect).toHaveValue("");
+
+    expect(Array.from(typeSelect.options).map((o) => [o.value, o.textContent])).toEqual([
+      ["", "All types"],
+      ["physical", "Physical"],
+      ["digital", "Digital"],
+    ]);
+    expect(Array.from(sortSelect.options).map((o) => [o.value, o.textContent])).toEqual([
+      ["", "Sort by"],
+      ["asc price", "Price: low to high"],
+      ["desc price", "Price: high to low"],
+      ["desc lastUpdated", "Newest"],
+      ["asc lastUpdated", "Oldest"],
+    ]);
+
+    expect(minInput).toHaveAttribute("type", "number");
+    expect(minInput).toHaveAttribute("min", "0");
+    expect(minInput).toHaveAttribute("placeholder", "Min price");
+    expect(maxInput).toHaveAttribute("type", "number");
+    expect(maxInput).toHaveAttribute("min", "0");
+    expect(maxInput).toHaveAttribute("placeholder", "Max price");
+
+    fireEvent.change(minInput, { target: { name: "min", value: "20" } });
     expect(replace).toHaveBeenLastCalledWith(
       "/list?cat=all-products&type=physical&min=20"
     );
 
-    fireEvent.change(screen.getByLabelText("Product type"), {
-      target: { name: "type", value: "" },
-    });
+    fireEvent.change(maxInput, { target: { name: "max", value: "80" } });
+    expect(replace).toHaveBeenLastCalledWith(
+      "/list?cat=all-products&type=physical&max=80"
+    );
+
+    fireEvent.change(typeSelect, { target: { name: "type", value: "" } });
     expect(replace).toHaveBeenLastCalledWith("/list?cat=all-products");
 
-    fireEvent.change(screen.getByLabelText("Sort products"), {
-      target: { name: "sort", value: "asc price" },
-    });
+    fireEvent.change(sortSelect, { target: { name: "sort", value: "asc price" } });
     expect(replace).toHaveBeenLastCalledWith(
       "/list?cat=all-products&type=physical&sort=asc+price"
     );

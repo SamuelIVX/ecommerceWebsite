@@ -28,12 +28,21 @@ describe("Menu", () => {
     expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
 
     fireEvent.click(openBtn);
+    expect(openBtn).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Close menu" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Mobile" })).toBeInTheDocument();
     expect(screen.getByText("Bag items: 3")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Shop" })).toHaveAttribute(
-      "href",
-      "/list?cat=all-products"
-    );
+
+    const expectedLinks = [
+      ["Home", "/"],
+      ["Shop", "/list?cat=all-products"],
+      ["New arrivals", "/list?sort=desc+lastUpdated"],
+      ["Collections", "/#categories"],
+      ["Account", "/login"],
+    ];
+    for (const [name, href] of expectedLinks) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
 
     fireEvent.click(screen.getByRole("link", { name: "Shop" }));
     expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();

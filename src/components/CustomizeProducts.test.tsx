@@ -84,13 +84,20 @@ describe("CustomizeProducts", () => {
       />
     );
 
+    expect(screen.getByRole("heading", { name: "Choose a Color" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Choose a Size" })).toBeInTheDocument();
+
     const whiteBtn = screen.getByRole("button", { name: "Color White" });
     expect(whiteBtn).toBeDisabled();
+    expect(whiteBtn.querySelector("span[aria-hidden='true']")).toBeInTheDocument();
 
     const blackBtn = screen.getByRole("button", { name: "Color Black" });
     expect(blackBtn).toHaveAttribute("aria-pressed", "false");
+    expect(blackBtn).not.toHaveClass("ring-2", "ring-accent");
+    expect(blackBtn.querySelector("span[aria-hidden='true']")).not.toBeInTheDocument();
     fireEvent.click(blackBtn);
     expect(blackBtn).toHaveAttribute("aria-pressed", "true");
+    expect(blackBtn).toHaveClass("ring-2", "ring-accent", "ring-offset-2");
     expect(screen.getByText("Black")).toBeInTheDocument();
 
     // Still incomplete (Size not chosen)
@@ -103,8 +110,10 @@ describe("CustomizeProducts", () => {
     expect(mediumBtn).toBeDisabled();
 
     const smallBtn = screen.getByRole("button", { name: "Small" });
+    expect(smallBtn).toHaveClass("bg-canvas", "border-border", "text-ink");
     fireEvent.click(smallBtn);
     expect(smallBtn).toHaveAttribute("aria-pressed", "true");
+    expect(smallBtn).toHaveClass("bg-accent", "border-accent", "text-white");
 
     expect(screen.getByTestId("add")).toHaveAttribute("data-variant", "v-black-s");
     expect(screen.getByTestId("add")).toHaveAttribute("data-stock", "5");
