@@ -1,18 +1,18 @@
 # Ecommerce Website
 
-A Next.js 16 storefront application featuring Zustand-based cart management, robust filtering capabilities, and a Wix CMS backend. 
+A Next.js 16 demo storefront featuring Zustand-based cart management, URL-driven product filtering, and a Wix CMS backend.
 
-This repository enforces strict CI gates (Build/Lint) on all pull requests and uses Renovate for automated dependency management.
+This repository enforces required CI gates (Build/Lint) on all pull requests and uses Renovate for automated dependency management.
 
 ## Features
 
-- OAuth user authentication with secure token refresh
-- Client-side cart management via Zustand with persistent state
-- Real-time product search, filtering, and pagination
-- Server-side rendering and static generation optimizations
-- Mobile-first responsive UI leveraging Tailwind CSS
+- Cookie-based OAuth user authentication via Wix Managed Auth
+- Client-side cart management via Zustand synced with Wix `currentCart`
+- Product search, filtering, sorting, and pagination
+- Server-side rendered dynamic routes backed by Wix headless SDK
+- Mobile-first responsive UI leveraging Tailwind CSS v4
 
-*Note: This repository serves as a storefront and cart management demonstration; a final checkout/payment route is intentionally not implemented.*
+*Note: This repository is a storefront and cart management demo; a checkout/payment route is intentionally not implemented.*
 
 ## Tech Stack
 
@@ -27,7 +27,7 @@ This repository enforces strict CI gates (Build/Lint) on all pull requests and u
 
 ## Prerequisites
 
-- Node.js v20+
+- Node.js >=22.19.0 (CI uses 26; see `.nvmrc`)
 - npm or yarn
 
 ## Getting Started
@@ -47,10 +47,12 @@ npm install
 
 ### 3. Environment Variables
 
-Create a `.env.local` file in the root directory. You will need a Wix Client ID for the SDK to authenticate requests:
+Create a `.env.local` file in the root directory (see `.env.example`):
 
 ```env
 NEXT_PUBLIC_WIX_CLIENT_ID=your_wix_client_id_here
+NEXT_PUBLIC_WIX_APP_ID=your_wix_app_id_here
+FEATURED_PRODUCTS_CATEGORY_ID=your_featured_category_id_here
 ```
 
 ### 4. Run the Development Server
@@ -65,11 +67,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ```bash
 src/
-├── app/              # Next.js App Router pages
+├── app/              # Next.js App Router pages and globals.css
 ├── components/       # Shared UI and layout components
-├── hooks/            # Custom React hooks (e.g., useCart)
-├── lib/              # Wix SDK configuration and utilities
-├── store/            # Zustand store definitions
-├── types/            # TypeScript interfaces
-└── styles/           # Global CSS and Tailwind directives
+├── context/          # Client-side Wix SDK React context
+├── hooks/            # Custom hooks and Zustand cart store
+└── lib/              # Server Wix client and shared auth cookie constants
 ```

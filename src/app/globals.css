@@ -1,6 +1,8 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-lama: #f35c7a;
+}
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
